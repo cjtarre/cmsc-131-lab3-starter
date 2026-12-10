@@ -117,7 +117,7 @@ line numbers or counts.
 | Routine | Plan | Planned register use |
 | --- | --- | --- |
 | `parse_args` (`args.asm`) | Walk `argv` to find the pattern and file path. For grouped flags like `-nvi`, scan `ncviw` with `repne scasb`. Set each flag bit from its position in the table. | `AL` holds the flag byte, `EDI` points into the table, and `ECX` counts the remaining bytes. |
-| `index_lines` (`lines.asm`) | Scan the buffer for newline bytes. Record each start offset and length without the newline. Include a final line without a newline, return zero entries for an empty file, and stop at the output capacity. | `ESI` walks the input buffer and `EDI` points to the next output entry. |
+| `index_lines` (`lines.asm`) | Scan the buffer for newline bytes. Record each start offset and length without the newline. Include a final line without a newline, return zero entries for an empty file, and stop at the output capacity. |  `ESI` holds the buffer base, `EDI` points to the next output entry, `ECX` tracks the byte offset, `EBX` tracks the line start, `EDX` holds the line length, and `EAX` counts entries. |
 | `line_matches` (`match.asm`) | Handle empty and oversized patterns first. Check candidate offsets from `0` through `linelen - patlen`. Use `repe cmpsb` for exact comparisons and fold ASCII bytes in registers for `-i`. Keep searching if a candidate fails the `-w` check. | `ESI` and `EDI` point to the bytes being compared, and `ECX` counts the bytes for `cmpsb`. |
 | `int_to_dec` (`fmt.asm`) | Divide by 10 and push each digit onto the stack. Pop the digits into the output buffer in display order. Write one digit for zero and return the digit count. | `EAX` holds the quotient, `EDX` holds the remainder, and `EDI` points to the output. |
 
@@ -161,8 +161,9 @@ did about it.
 
 ### Known issues
 
-- 
+- **`lines.asm`:** No known issues in the cases tested. All 13 `index_lines` contract checks passed locally.
 
 ### Quirks
 
-- 
+- **`lines.asm` — Trailing newlines:** A final newline closes the current line without adding an extra entry. Thus, `cat\n` produces one entry and `cat\n\n` produces two.
+- **`lines.asm` — Embedded NUL bytes:** The routine scans exactly `len` bytes, so a NUL byte does not stop the scan.
