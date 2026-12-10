@@ -47,7 +47,9 @@ segment .text
 
 _index_lines:
         enter   0,0
-        pusha
+        push    ebx                ; preserve callee-saved registers
+        push    esi
+        push    edi
 
         ;
         ; TODO: build the index.
@@ -66,7 +68,53 @@ _index_lines:
         ; writing at max.
         ;
 
-        popa
-        mov     eax, 0
+        ; Initialize buffer pointers and counters.
+        mov     esi, [ebp+8]        ; input buffer
+        mov     edi, [ebp+16]       ; next output entry
+        xor     eax, eax           ; entries written
+        xor     ebx, ebx           ; current line's start offset
+        xor     ecx, ecx           ; current byte offset
+
+.scan:
+        ; Check output capacity before recording another line.
+        cmp     eax, [ebp+20]
+        jge     .done              ; output array is full
+
+        ; Check whether all input bytes have been scanned.
+        cmp     ecx, [ebp+12]
+        jge     .end_of_buffer
+
+        ; A newline marks the end of the current line.
+        cmp     byte [esi+ecx], 0x0A
+        jne     .advance           ; continue if not a newline
+
+        ; Record the line's offset and length.
+        mov     [edi], ebx         ; entry.offset = line start
+        mov     edx, ecx
+        sub     edx, ebx           ; length = current offset - line start
+        mov     [edi+4], edx       ; entry.length = newline offset - line start
+        add     edi, 8             ; move past the two 4-byte fields
+        inc     eax                ; count the recorded line
+        lea     ebx, [ecx+1]       ; next line starts after the newline
+
+.advance:
+        inc     ecx                ; move to the next byte
+        jmp     .scan              ; continue scanning
+
+.end_of_buffer:
+        ; Record remaining text if the file has no trailing newline.
+        mov     edx, ecx
+        sub     edx, ebx           ; length of the final line
+        jle     .done              ; no bytes left to index
+
+        mov     [edi], ebx         ; final line's start offset
+        mov     [edi+4], edx       ; final line's length
+        inc     eax                ; count the final entry
+
+.done:
+        ; Restore registers and return the line count in eax.
+        pop     edi
+        pop     esi
+        pop     ebx
         leave
         ret
