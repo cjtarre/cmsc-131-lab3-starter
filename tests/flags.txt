@@ -1,0 +1,8 @@
+cat
+cat this is
+is this a cat
+concatenate
+concatenate cat
+CAT_143
+CAT-143
+ca

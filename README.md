@@ -152,17 +152,14 @@ share one. The commit history must agree with this table.
 | Matching (`match.asm`) | Aleighia Keith L. Reyes |
 | Formatting and flags (`fmt.asm`, `args.asm`, the tests you add) | Trisha Mae A. Hechenagocia, Gabrielle M. Sumergido |
 
-## Quirks and Issues
-
-Complete this section before the Week 3 progress report. The syllabus asks
-for documentation of quirks and issues with the complete implementation.
-One entry per item. State what happens, what causes it, and what the group
-did about it.
-
 ### Known issues
-
-- 
+- For flags, there are none since all needed flag combinations, and edge cases pass the `contract_test` and `make_check`
 
 ### Quirks
 
-- 
+- Flags can be placed in any position. This is by design stated in the manual
+Since `_outer_loop` checks every token in `args` for a leading `-` rather than stopping
+completely once a positional argument is read which we followed in implementation.
+- It is not possible to search for a pattern starting with `-` since doing `--some_pattern` treats the whole thing as a flag group. This happens because
+`parse_args` treats any multi-character token starting with `-` as a flag group and
+does not implement `--` which is the usual used for grep. We left it as is as to follow the manial's specification.
