@@ -162,8 +162,11 @@ did about it.
 ### Known issues
 
 - **`lines.asm`:** No known issues in the cases tested. All 13 `index_lines` contract checks passed locally.
+- **`args.asm`:** No known issues in the flag combinations and edge cases tested.
 
 ### Quirks
 
 - **`lines.asm` — Trailing newlines:** A final newline closes the current line without adding an extra entry. Thus, `cat\n` produces one entry and `cat\n\n` produces two.
 - **`lines.asm` — Embedded NUL bytes:** The routine scans exactly `len` bytes, so a NUL byte does not stop the scan.
+- **`args.asm` — Flag placement:** Flags can appear before or after positional arguments because the parser checks every token for a leading dash.
+- **`args.asm` — Patterns starting with a dash:** Multi-character tokens starting with `-` are treated as flag groups. The parser follows the manual and does not support `--` to end flag parsing.
